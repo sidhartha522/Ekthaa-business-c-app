@@ -6,9 +6,19 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   server: {
     androidScheme: 'https',
-    // For development, you can point to your local backend
+    // Production: Load from Vercel
+    url: 'https://ekthaa-react-business.vercel.app',
+    // Development: Uncomment to load from local server
     // url: 'http://192.168.29.156:5003',
     // cleartext: true
+    
+    // Allow navigation to Vercel and backend
+    allowNavigation: [
+      'ekthaa-react-business.vercel.app',
+      'kathape-react-business.onrender.com',
+      'fonts.googleapis.com',
+      'fonts.gstatic.com'
+    ]
   },
   plugins: {
     SplashScreen: {
