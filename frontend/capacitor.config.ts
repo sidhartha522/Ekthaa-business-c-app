@@ -7,7 +7,7 @@ const config: CapacitorConfig = {
   server: {
     androidScheme: 'https',
     // Production: Load from Vercel
-    url: 'https://ekthaa-react-business.vercel.app',
+    url: 'https://ekthaa-business-c-app.vercel.app',
     // Development: Uncomment to load from local server
     // url: 'http://192.168.29.156:5003',
     // cleartext: true

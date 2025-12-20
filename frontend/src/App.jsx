@@ -19,6 +19,7 @@ import Products from './pages/Products';
 import AddEditProduct from './pages/AddEditProduct';
 import InvoiceGenerator from './pages/InvoiceGenerator';
 import './styles/App.css';
+import './styles/MobileFixes.css';
 
 function App() {
   return (

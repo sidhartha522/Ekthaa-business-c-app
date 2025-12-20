@@ -8,6 +8,7 @@ import { Keyboard } from '@capacitor/keyboard';
 import { initializeDatabase } from './services/localDatabase';
 import { registerServiceWorker } from './serviceWorkerRegistration';
 import syncService from './services/syncService';
+import './styles/mobile-fixes.css';
 
 // Initialize Capacitor plugins and offline features
 const initializeApp = async () => {

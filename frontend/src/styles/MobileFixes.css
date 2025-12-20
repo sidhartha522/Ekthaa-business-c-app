@@ -1,0 +1,267 @@
+/* Mobile WebView Fixes - Capacitor Android */
+
+/* CRITICAL: Prevent text scaling at ALL costs */
+html, body {
+  -webkit-text-size-adjust: none !important;
+  -moz-text-size-adjust: none !important;
+  text-size-adjust: none !important;
+  font-size: 16px !important;
+  max-font-size: 16px !important;
+}
+
+/* Force all text elements to use base font size */
+*, *::before, *::after {
+  -webkit-text-size-adjust: none !important;
+  text-size-adjust: none !important;
+  max-font-size: inherit !important;
+}
+
+/* Fix ALL icon sizing - be extremely specific */
+i, .fa, .fas, .far, .fab, .fal, .fa-solid, .fa-regular, .fa-brands,
+[class*="fa-"], [class*="icon"], .emoji, svg {
+  font-size: 1.2rem !important;
+  max-width: 1.5rem !important;
+  max-height: 1.5rem !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+/* WhatsApp icon specifically */
+.whatsapp-btn svg,
+.whatsapp-btn i,
+.btn-whatsapp svg,
+.btn-whatsapp i,
+[class*="whatsapp"] svg,
+[class*="whatsapp"] i {
+  font-size: 1.5rem !important;
+  width: 1.5rem !important;
+  height: 1.5rem !important;
+}
+
+/* Avatar icons */
+.customer-avatar,
+.avatar,
+[class*="avatar"] {
+  font-size: 1.2rem !important;
+  width: 50px !important;
+  height: 50px !important;
+  min-width: 50px !important;
+  min-height: 50px !important;
+  max-width: 50px !important;
+  max-height: 50px !important;
+}
+
+/* Fix viewport units for mobile */
+.full-height {
+  min-height: 100svh !important; /* Use svh for mobile */
+}
+
+/* Prevent horizontal overflow */
+* {
+  box-sizing: border-box;
+}
+
+body,
+html,
+#root {
+  overflow-x: hidden !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Touch targets */
+button,
+a,
+input[type="submit"],
+input[type="button"] {
+  min-height: 44px;
+  min-width: 44px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Input scaling fix */
+input,
+textarea,
+select {
+  font-size: 16px !important; /* Prevents zoom on iOS/Android */
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Safe area support */
+@supports (padding: env(safe-area-inset-top)) {
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+/* Fix for oversized images */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Responsive font sizes */
+@media (max-width: 768px) {
+  html {
+    font-size: 14px !important;
+  }
+  
+  h1 {
+    font-size: 1.75rem !important;
+  }
+  
+  h2 {
+    font-size: 1.5rem !important;
+  }
+  
+  h3 {
+    font-size: 1.25rem !important;
+  }
+  
+  h4 {
+    font-size: 1.1rem !important;
+  }
+  
+  h5, h6 {
+    font-size: 1rem !important;
+  }
+  
+  /* Smaller icons on mobile */
+  i, .fa, .fas, .far, .fab, .fal {
+    font-size: 0.9em !important;
+  }
+}
+
+/* Extra small devices */
+@media (max-width: 360px) {
+  html {
+    font-size: 13px !important;
+  }
+}
+
+/* Prevent zoom on input focus */
+@media (max-width: 768px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="number"],
+  input[type="tel"],
+  input[type="password"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* Fix for modals/dialogs */
+.modal,
+.dialog,
+.popup {
+  max-width: 100vw !important;
+  max-height: 100vh !important;
+}
+
+/* Card/container fixes */
+.card,
+.container,
+.wrapper {
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+
+/* Flexbox fixes for mobile */
+.flex-container {
+  flex-wrap: wrap !important;
+}
+
+/* Grid fixes */
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)) !important;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Remove default tap highlights */
+* {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+/* Better button appearance */
+button {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 8px;
+}
+
+/* Input appearance */
+input,
+textarea,
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 8px;
+}
+
+/* Fix for bottom navigation */
+.bottom-nav,
+.nav-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+/* Bottom nav icons specifically */
+.bottom-nav svg,
+.bottom-nav i,
+.bottom-nav [class*="fa-"],
+.nav-bottom svg,
+.nav-bottom i {
+  font-size: 1.3rem !important;
+  width: 1.3rem !important;
+  height: 1.3rem !important;
+  max-width: 1.3rem !important;
+  max-height: 1.3rem !important;
+}
+
+/* Fix all button sizes */
+button,
+.btn,
+[role="button"],
+a.button {
+  font-size: 1rem !important;
+  padding: 0.75rem 1rem !important;
+  min-height: 44px !important;
+}
+
+/* Floating action buttons */
+.fab,
+.floating-btn,
+[class*="floating"] {
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  min-height: 56px !important;
+  max-width: 56px !important;
+  max-height: 56px !important;
+  font-size: 1.5rem !important;
+}
+
+.fab svg,
+.fab i,
+.floating-btn svg,
+.floating-btn i {
+  font-size: 1.5rem !important;
+  width: 1.5rem !important;
+  height: 1.5rem !important;
+}
+
+/* Fix for app bar */
+.app-bar,
+.header {
+  padding-top: env(safe-area-inset-top, 0);
+}

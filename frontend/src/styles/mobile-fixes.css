@@ -1,0 +1,128 @@
+/* Mobile WebView Fixes for Capacitor Android */
+
+/* Prevent zoom and ensure proper scaling */
+* {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html {
+  font-size: 16px !important;
+  -webkit-text-size-adjust: 100% !important;
+}
+
+body {
+  font-size: 16px !important;
+  overflow-x: hidden !important;
+}
+
+/* Fix all emoji and icon sizes */
+.emoji, [role="img"], .icon {
+  font-size: 1.25rem !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+/* Normalize all font sizes */
+h1 { font-size: 1.75rem !important; }
+h2 { font-size: 1.5rem !important; }
+h3 { font-size: 1.25rem !important; }
+h4 { font-size: 1.125rem !important; }
+h5 { font-size: 1rem !important; }
+h6 { font-size: 0.875rem !important; }
+
+p, div, span, a, button, input, select, textarea, label {
+  font-size: 1rem !important;
+}
+
+small {
+  font-size: 0.875rem !important;
+}
+
+/* Fix button sizes */
+button, .btn {
+  font-size: 1rem !important;
+  padding: 0.75rem 1rem !important;
+  min-height: 44px !important;
+}
+
+/* Fix input sizes */
+input, textarea, select {
+  font-size: 1rem !important;
+  padding: 0.75rem !important;
+  min-height: 44px !important;
+}
+
+/* Fix avatar/circle sizes */
+.avatar, .customer-avatar, .profile-avatar {
+  width: 50px !important;
+  height: 50px !important;
+  font-size: 1.25rem !important;
+}
+
+/* Fix WhatsApp button */
+.whatsapp-btn, .btn-whatsapp {
+  width: 50px !important;
+  height: 50px !important;
+  font-size: 1.5rem !important;
+}
+
+/* Fix navigation icons */
+.bottom-nav svg,
+.bottom-nav .icon,
+.nav-icon {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+/* Fix card padding */
+.card, .customer-card, .stat-card {
+  padding: 1rem !important;
+  margin: 0.5rem !important;
+}
+
+/* Fix list items */
+.customer-item, .transaction-item, .product-item {
+  padding: 1rem !important;
+  min-height: 70px !important;
+}
+
+/* Fix safe area for notch devices */
+body {
+  padding-top: env(safe-area-inset-top) !important;
+  padding-bottom: env(safe-area-inset-bottom) !important;
+}
+
+/* Fix viewport units */
+.full-height {
+  height: 100vh !important;
+  height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+}
+
+/* Fix container max widths */
+.container {
+  max-width: 100% !important;
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+}
+
+/* Ensure scrollable content */
+.page-content, .content-wrapper {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* Fix modal sizes */
+.modal, .dialog {
+  max-width: 95vw !important;
+  max-height: 90vh !important;
+}
+
+/* Fix floating action button */
+.fab, .floating-btn {
+  width: 56px !important;
+  height: 56px !important;
+  font-size: 1.5rem !important;
+}

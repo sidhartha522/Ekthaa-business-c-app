@@ -75,8 +75,31 @@ def add_location_fields():
             print(f"  ❌ Error creating 'longitude' attribute: {e}")
             return False
     
+    # Wait for attribute to be ready
+    time.sleep(2)
+    
+    # Add location_updated_at attribute
+    try:
+        print("  Creating 'location_updated_at' attribute...")
+        databases.create_string_attribute(
+            database_id=database_id,
+            collection_id=collection_id,
+            key='location_updated_at',
+            size=50,
+            required=False,
+            default=None,
+            array=False
+        )
+        print("  ✅ 'location_updated_at' attribute created successfully!")
+    except AppwriteException as e:
+        if 'Attribute already exists' in str(e) or e.code == 409:
+            print("  ⚠️ 'location_updated_at' attribute already exists, skipping...")
+        else:
+            print(f"  ❌ Error creating 'location_updated_at' attribute: {e}")
+            return False
+    
     print("\n✅ Location fields added successfully to Businesses collection!")
-    print("   Businesses can now store latitude and longitude coordinates.")
+    print("   Businesses can now store latitude, longitude and location_updated_at.")
     return True
 
 if __name__ == "__main__":

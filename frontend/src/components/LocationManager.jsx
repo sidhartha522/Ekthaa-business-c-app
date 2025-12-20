@@ -18,6 +18,7 @@ const LocationManager = () => {
   }, []);
 
   const loadLocation = async () => {
+    setLoading(true);
     try {
       const response = await locationAPI.getLocation();
       if (response.data.location) {
@@ -25,6 +26,8 @@ const LocationManager = () => {
       }
     } catch (err) {
       console.error('Failed to load location:', err);
+    } finally {
+      setLoading(false);
     }
   };
 
