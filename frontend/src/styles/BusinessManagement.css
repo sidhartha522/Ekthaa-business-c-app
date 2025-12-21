@@ -1,0 +1,80 @@
+/* Business Management Page Styles */
+.business-management {
+  min-height: 100vh;
+  background: #f5f7fa;
+  padding-bottom: 80px;
+}
+
+.tabs-container {
+  background: white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0;
+  gap: 0;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  flex: 1;
+  min-width: 120px;
+  padding: 16px 12px;
+  border: none;
+  background: white;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-bottom: 3px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab i {
+  font-size: 20px;
+}
+
+.tab.active {
+  color: #5f259f;
+  border-bottom-color: #5f259f;
+  background: #f8f4fc;
+}
+
+.tab span {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.tab-content {
+  padding: 0;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .tab {
+    min-width: 100px;
+    padding: 14px 10px;
+    font-size: 12px;
+  }
+
+  .tab i {
+    font-size: 18px;
+  }
+
+  .tab span {
+    font-size: 11px;
+  }
+}

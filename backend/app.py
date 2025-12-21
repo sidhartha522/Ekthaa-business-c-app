@@ -1961,6 +1961,492 @@ def generate_invoice():
         logger.error(f"Generate invoice error: {str(e)}")
         return jsonify({'error': str(e)}), 500
 
+# ========================================
+# Business Management Endpoints
+# ========================================
+
+@app.route('/api/business/details', methods=['GET'])
+@token_required
+def get_business_details(current_user):
+    """Get business details"""
+    try:
+        business_id = current_user['user_id']
+        
+        # Try to get business details from database
+        result = appwrite_db.database.list_documents(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['business_details'],
+            queries=[Query.equal('business_id', business_id)]
+        )
+        
+        if result['total'] > 0:
+            business = result['documents'][0]
+            return jsonify(business), 200
+        else:
+            # Return empty data if not found
+            return jsonify({
+                'businessName': '',
+                'tagline': '',
+                'category': '',
+                'address': '',
+                'latitude': '',
+                'longitude': '',
+                'phone': '',
+                'email': ''
+            }), 200
+            
+    except Exception as e:
+        logger.error(f"Get business details error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/business/update', methods=['POST'])
+@token_required
+def update_business_details(current_user):
+    """Update business details"""
+    try:
+        business_id = current_user['user_id']
+        data = request.json
+        
+        # Check if business details exist
+        result = appwrite_db.database.list_documents(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['business_details'],
+            queries=[Query.equal('business_id', business_id)]
+        )
+        
+        business_data = {
+            'business_id': business_id,
+            'businessName': data.get('businessName', ''),
+            'tagline': data.get('tagline', ''),
+            'category': data.get('category', ''),
+            'address': data.get('address', ''),
+            'latitude': data.get('latitude', ''),
+            'longitude': data.get('longitude', ''),
+            'phone': data.get('phone', ''),
+            'email': data.get('email', '')
+        }
+        
+        if result['total'] > 0:
+            # Update existing
+            business = appwrite_db.database.update_document(
+                database_id=appwrite_db.database_id,
+                collection_id=appwrite_db.collections['business_details'],
+                document_id=result['documents'][0]['$id'],
+                data=business_data
+            )
+        else:
+            # Create new
+            business = appwrite_db.database.create_document(
+                database_id=appwrite_db.database_id,
+                collection_id=appwrite_db.collections['business_details'],
+                document_id='unique()',
+                data=business_data
+            )
+        
+        return jsonify(business), 200
+        
+    except Exception as e:
+        logger.error(f"Update business details error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+# ========================================
+# Voucher Endpoints
+# ========================================
+
+@app.route('/api/vouchers', methods=['GET'])
+@token_required
+def get_vouchers(current_user):
+    """Get all vouchers for a business"""
+    try:
+        business_id = current_user['user_id']
+        
+        result = appwrite_db.database.list_documents(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['vouchers'],
+            queries=[Query.equal('business_id', business_id), Query.order_desc('$createdAt')]
+        )
+        
+        return jsonify({'vouchers': result['documents']}), 200
+        
+    except Exception as e:
+        logger.error(f"Get vouchers error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/vouchers/<voucher_id>', methods=['GET'])
+@token_required
+def get_voucher(current_user, voucher_id):
+    """Get a single voucher"""
+    try:
+        voucher = appwrite_db.database.get_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['vouchers'],
+            document_id=voucher_id
+        )
+        
+        # Verify ownership
+        if voucher['business_id'] != current_user['user_id']:
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        return jsonify(voucher), 200
+        
+    except Exception as e:
+        logger.error(f"Get voucher error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/vouchers', methods=['POST'])
+@token_required
+def create_voucher(current_user):
+    """Create a new voucher"""
+    try:
+        data = request.json
+        business_id = current_user['user_id']
+        
+        # Validate required fields
+        if not data.get('amount') or not data.get('validUntil') or not data.get('quantity'):
+            return jsonify({'error': 'Missing required fields'}), 400
+        
+        # Validate dates
+        if data.get('validFrom') and data.get('validUntil'):
+            valid_from = datetime.fromisoformat(data['validFrom'])
+            valid_until = datetime.fromisoformat(data['validUntil'])
+            if valid_from >= valid_until:
+                return jsonify({'error': 'Valid until date must be greater than valid from date'}), 400
+        
+        voucher_data = {
+            'business_id': business_id,
+            'title': data.get('title', ''),
+            'description': data.get('description', ''),
+            'amount': float(data['amount']),
+            'minPurchase': float(data.get('minPurchase', 0)),
+            'validFrom': data.get('validFrom', datetime.now().isoformat()),
+            'validUntil': data['validUntil'],
+            'quantity': int(data['quantity']),
+            'status': data.get('status', 'draft')
+        }
+        
+        voucher = appwrite_db.database.create_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['vouchers'],
+            document_id='unique()',
+            data=voucher_data
+        )
+        
+        return jsonify(voucher), 201
+        
+    except Exception as e:
+        logger.error(f"Create voucher error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/vouchers/<voucher_id>', methods=['PUT'])
+@token_required
+def update_voucher(current_user, voucher_id):
+    """Update a voucher"""
+    try:
+        data = request.json
+        
+        # Get existing voucher to verify ownership
+        voucher = appwrite_db.database.get_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['vouchers'],
+            document_id=voucher_id
+        )
+        
+        if voucher['business_id'] != current_user['user_id']:
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        # Validate dates
+        if data.get('validFrom') and data.get('validUntil'):
+            valid_from = datetime.fromisoformat(data['validFrom'])
+            valid_until = datetime.fromisoformat(data['validUntil'])
+            if valid_from >= valid_until:
+                return jsonify({'error': 'Valid until date must be greater than valid from date'}), 400
+        
+        voucher_data = {
+            'title': data.get('title', ''),
+            'description': data.get('description', ''),
+            'amount': float(data['amount']),
+            'minPurchase': float(data.get('minPurchase', 0)),
+            'validFrom': data['validFrom'],
+            'validUntil': data['validUntil'],
+            'quantity': int(data['quantity']),
+            'status': data.get('status', voucher['status'])
+        }
+        
+        updated_voucher = appwrite_db.database.update_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['vouchers'],
+            document_id=voucher_id,
+            data=voucher_data
+        )
+        
+        return jsonify(updated_voucher), 200
+        
+    except Exception as e:
+        logger.error(f"Update voucher error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/vouchers/<voucher_id>/status', methods=['PATCH'])
+@token_required
+def update_voucher_status(current_user, voucher_id):
+    """Update voucher status"""
+    try:
+        data = request.json
+        
+        # Get existing voucher to verify ownership
+        voucher = appwrite_db.database.get_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['vouchers'],
+            document_id=voucher_id
+        )
+        
+        if voucher['business_id'] != current_user['user_id']:
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        updated_voucher = appwrite_db.database.update_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['vouchers'],
+            document_id=voucher_id,
+            data={'status': data['status']}
+        )
+        
+        return jsonify(updated_voucher), 200
+        
+    except Exception as e:
+        logger.error(f"Update voucher status error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/vouchers/<voucher_id>', methods=['DELETE'])
+@token_required
+def delete_voucher(current_user, voucher_id):
+    """Delete a voucher"""
+    try:
+        # Get existing voucher to verify ownership
+        voucher = appwrite_db.database.get_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['vouchers'],
+            document_id=voucher_id
+        )
+        
+        if voucher['business_id'] != current_user['user_id']:
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        appwrite_db.database.delete_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['vouchers'],
+            document_id=voucher_id
+        )
+        
+        return jsonify({'message': 'Voucher deleted successfully'}), 200
+        
+    except Exception as e:
+        logger.error(f"Delete voucher error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+# ========================================
+# Offer Endpoints
+# ========================================
+
+@app.route('/api/offers', methods=['GET'])
+@token_required
+def get_offers(current_user):
+    """Get all offers for a business"""
+    try:
+        business_id = current_user['user_id']
+        
+        result = appwrite_db.database.list_documents(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['offers'],
+            queries=[Query.equal('business_id', business_id), Query.order_desc('$createdAt')]
+        )
+        
+        return jsonify({'offers': result['documents']}), 200
+        
+    except Exception as e:
+        logger.error(f"Get offers error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/offers/<offer_id>', methods=['GET'])
+@token_required
+def get_offer(current_user, offer_id):
+    """Get a single offer"""
+    try:
+        offer = appwrite_db.database.get_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['offers'],
+            document_id=offer_id
+        )
+        
+        # Verify ownership
+        if offer['business_id'] != current_user['user_id']:
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        return jsonify(offer), 200
+        
+    except Exception as e:
+        logger.error(f"Get offer error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/offers', methods=['POST'])
+@token_required
+def create_offer(current_user):
+    """Create a new offer"""
+    try:
+        data = request.json
+        business_id = current_user['user_id']
+        
+        # Validate required fields
+        if not data.get('name') or not data.get('offerType') or not data.get('endDate'):
+            return jsonify({'error': 'Missing required fields'}), 400
+        
+        # Validate dates
+        if data.get('startDate') and data.get('endDate'):
+            start_date = datetime.fromisoformat(data['startDate'])
+            end_date = datetime.fromisoformat(data['endDate'])
+            if start_date >= end_date:
+                return jsonify({'error': 'End date must be greater than start date'}), 400
+        
+        offer_data = {
+            'business_id': business_id,
+            'name': data['name'],
+            'description': data.get('description', ''),
+            'offerType': data['offerType'],
+            'discountValue': data.get('discountValue'),
+            'buyQuantity': data.get('buyQuantity'),
+            'getQuantity': data.get('getQuantity'),
+            'specialPrice': data.get('specialPrice'),
+            'originalPrice': data.get('originalPrice'),
+            'applicableOn': data.get('applicableOn', 'entire_store'),
+            'minPurchase': float(data.get('minPurchase', 0)),
+            'maxDiscount': float(data.get('maxDiscount', 0)),
+            'startDate': data.get('startDate', datetime.now().isoformat()),
+            'endDate': data['endDate'],
+            'status': data.get('status', 'active')
+        }
+        
+        offer = appwrite_db.database.create_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['offers'],
+            document_id='unique()',
+            data=offer_data
+        )
+        
+        return jsonify(offer), 201
+        
+    except Exception as e:
+        logger.error(f"Create offer error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/offers/<offer_id>', methods=['PUT'])
+@token_required
+def update_offer(current_user, offer_id):
+    """Update an offer"""
+    try:
+        data = request.json
+        
+        # Get existing offer to verify ownership
+        offer = appwrite_db.database.get_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['offers'],
+            document_id=offer_id
+        )
+        
+        if offer['business_id'] != current_user['user_id']:
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        # Validate dates
+        if data.get('startDate') and data.get('endDate'):
+            start_date = datetime.fromisoformat(data['startDate'])
+            end_date = datetime.fromisoformat(data['endDate'])
+            if start_date >= end_date:
+                return jsonify({'error': 'End date must be greater than start date'}), 400
+        
+        offer_data = {
+            'name': data['name'],
+            'description': data.get('description', ''),
+            'offerType': data['offerType'],
+            'discountValue': data.get('discountValue'),
+            'buyQuantity': data.get('buyQuantity'),
+            'getQuantity': data.get('getQuantity'),
+            'specialPrice': data.get('specialPrice'),
+            'originalPrice': data.get('originalPrice'),
+            'applicableOn': data.get('applicableOn', 'entire_store'),
+            'minPurchase': float(data.get('minPurchase', 0)),
+            'maxDiscount': float(data.get('maxDiscount', 0)),
+            'startDate': data['startDate'],
+            'endDate': data['endDate'],
+            'status': data.get('status', offer['status'])
+        }
+        
+        updated_offer = appwrite_db.database.update_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['offers'],
+            document_id=offer_id,
+            data=offer_data
+        )
+        
+        return jsonify(updated_offer), 200
+        
+    except Exception as e:
+        logger.error(f"Update offer error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/offers/<offer_id>/status', methods=['PATCH'])
+@token_required
+def update_offer_status(current_user, offer_id):
+    """Update offer status"""
+    try:
+        data = request.json
+        
+        # Get existing offer to verify ownership
+        offer = appwrite_db.database.get_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['offers'],
+            document_id=offer_id
+        )
+        
+        if offer['business_id'] != current_user['user_id']:
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        updated_offer = appwrite_db.database.update_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['offers'],
+            document_id=offer_id,
+            data={'status': data['status']}
+        )
+        
+        return jsonify(updated_offer), 200
+        
+    except Exception as e:
+        logger.error(f"Update offer status error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/offers/<offer_id>', methods=['DELETE'])
+@token_required
+def delete_offer(current_user, offer_id):
+    """Delete an offer"""
+    try:
+        # Get existing offer to verify ownership
+        offer = appwrite_db.database.get_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['offers'],
+            document_id=offer_id
+        )
+        
+        if offer['business_id'] != current_user['user_id']:
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        appwrite_db.database.delete_document(
+            database_id=appwrite_db.database_id,
+            collection_id=appwrite_db.collections['offers'],
+            document_id=offer_id
+        )
+        
+        return jsonify({'message': 'Offer deleted successfully'}), 200
+        
+    except Exception as e:
+        logger.error(f"Delete offer error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
 # Error handlers
 @app.errorhandler(404)
 def not_found(error):

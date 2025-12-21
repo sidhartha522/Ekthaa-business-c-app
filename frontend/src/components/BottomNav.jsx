@@ -9,9 +9,9 @@ const BottomNav = () => {
   
   const navItems = [
     {
-      path: '/customers',
-      icon: 'fa-users',
-      label: 'Customers',
+      path: '/business',
+      icon: 'fa-store',
+      label: 'Business',
       color: '#f97316'
     },
     {

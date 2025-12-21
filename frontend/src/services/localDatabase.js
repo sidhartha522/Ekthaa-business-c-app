@@ -4,11 +4,13 @@ import Dexie from 'dexie';
 export const db = new Dexie('KathapeBusinessDB');
 
 // Define database schema
-db.version(1).stores({
+db.version(2).stores({
   customers: '++id, $id, name, phone, email, address, credit_balance, lastModified, syncStatus',
   products: '++id, $id, name, category, price, stock, unit, lastModified, syncStatus',
   transactions: '++id, $id, customer_id, type, amount, description, date, lastModified, syncStatus',
   recurringTransactions: '++id, $id, customer_id, amount, frequency, next_due_date, lastModified, syncStatus',
+  vouchers: '++id, $id, title, amount, minPurchase, validFrom, validUntil, quantity, status, lastModified, syncStatus',
+  offers: '++id, $id, name, offerType, discountValue, startDate, endDate, status, lastModified, syncStatus',
   syncQueue: '++id, action, entity, data, timestamp, retryCount',
   metadata: 'key, value, timestamp'
 });
@@ -274,6 +276,106 @@ export const metadata = {
   
   async setLastSyncTime() {
     return await this.set('lastSyncTime', new Date().toISOString());
+  }
+};
+
+// Vouchers
+export const localVouchers = {
+  async getAll() {
+    return await db.vouchers.toArray();
+  },
+  
+  async getById(id) {
+    return await db.vouchers.where('$id').equals(id).first();
+  },
+  
+  async add(voucher) {
+    const timestamp = new Date().toISOString();
+    return await db.vouchers.add({
+      ...voucher,
+      lastModified: timestamp,
+      syncStatus: 'pending'
+    });
+  },
+  
+  async update(id, updates) {
+    const timestamp = new Date().toISOString();
+    return await db.vouchers.where('$id').equals(id).modify({
+      ...updates,
+      lastModified: timestamp,
+      syncStatus: 'pending'
+    });
+  },
+  
+  async delete(id) {
+    return await db.vouchers.where('$id').equals(id).delete();
+  },
+  
+  async bulkSync(vouchers) {
+    const timestamp = new Date().toISOString();
+    const vouchersWithMeta = vouchers.map(v => ({
+      ...v,
+      lastModified: timestamp,
+      syncStatus: 'synced'
+    }));
+    await db.vouchers.clear();
+    return await db.vouchers.bulkAdd(vouchersWithMeta);
+  },
+  
+  async markSynced(id) {
+    return await db.vouchers.where('$id').equals(id).modify({
+      syncStatus: 'synced'
+    });
+  }
+};
+
+// Offers
+export const localOffers = {
+  async getAll() {
+    return await db.offers.toArray();
+  },
+  
+  async getById(id) {
+    return await db.offers.where('$id').equals(id).first();
+  },
+  
+  async add(offer) {
+    const timestamp = new Date().toISOString();
+    return await db.offers.add({
+      ...offer,
+      lastModified: timestamp,
+      syncStatus: 'pending'
+    });
+  },
+  
+  async update(id, updates) {
+    const timestamp = new Date().toISOString();
+    return await db.offers.where('$id').equals(id).modify({
+      ...updates,
+      lastModified: timestamp,
+      syncStatus: 'pending'
+    });
+  },
+  
+  async delete(id) {
+    return await db.offers.where('$id').equals(id).delete();
+  },
+  
+  async bulkSync(offers) {
+    const timestamp = new Date().toISOString();
+    const offersWithMeta = offers.map(o => ({
+      ...o,
+      lastModified: timestamp,
+      syncStatus: 'synced'
+    }));
+    await db.offers.clear();
+    return await db.offers.bulkAdd(offersWithMeta);
+  },
+  
+  async markSynced(id) {
+    return await db.offers.where('$id').equals(id).modify({
+      syncStatus: 'synced'
+    });
   }
 };
 

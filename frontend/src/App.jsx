@@ -18,6 +18,9 @@ import BulkReminders from './pages/BulkReminders';
 import Products from './pages/Products';
 import AddEditProduct from './pages/AddEditProduct';
 import InvoiceGenerator from './pages/InvoiceGenerator';
+import BusinessManagement from './pages/BusinessManagement';
+import AddEditVoucher from './pages/AddEditVoucher';
+import AddEditOffer from './pages/AddEditOffer';
 import './styles/App.css';
 import './styles/MobileFixes.css';
 
@@ -139,6 +142,46 @@ function App() {
               element={
                 <ProtectedRoute>
                   <InvoiceGenerator />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/business"
+              element={
+                <ProtectedRoute>
+                  <BusinessManagement />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/business/vouchers/add"
+              element={
+                <ProtectedRoute>
+                  <AddEditVoucher />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/business/vouchers/edit/:voucherId"
+              element={
+                <ProtectedRoute>
+                  <AddEditVoucher />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/business/offers/add"
+              element={
+                <ProtectedRoute>
+                  <AddEditOffer />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/business/offers/edit/:offerId"
+              element={
+                <ProtectedRoute>
+                  <AddEditOffer />
                 </ProtectedRoute>
               }
             />
