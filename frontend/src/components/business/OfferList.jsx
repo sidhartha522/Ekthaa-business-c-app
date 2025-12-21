@@ -21,7 +21,7 @@ const OfferList = () => {
   const fetchOffers = async () => {
     try {
       setLoading(true);
-      const response = await api.get('/api/offers');
+      const response = await api.get('/offers');
       setOffers(response.data.offers || []);
     } catch (error) {
       console.error('Error fetching offers:', error);
@@ -35,7 +35,7 @@ const OfferList = () => {
     if (!confirm('Are you sure you want to delete this offer?')) return;
 
     try {
-      await api.delete(`/api/offers/${offerId}`);
+      await api.delete(`/offers/${offerId}`);
       setFlashMessage({ type: 'success', message: 'Offer deleted successfully' });
       fetchOffers();
     } catch (error) {
@@ -47,7 +47,7 @@ const OfferList = () => {
   const handleToggleStatus = async (offerId, currentStatus) => {
     const newStatus = currentStatus === 'active' ? 'disabled' : 'active';
     try {
-      await api.patch(`/api/offers/${offerId}/status`, { status: newStatus });
+      await api.patch(`/offers/${offerId}/status`, { status: newStatus });
       setFlashMessage({ 
         type: 'success', 
         message: `Offer ${newStatus === 'active' ? 'activated' : 'disabled'} successfully` 

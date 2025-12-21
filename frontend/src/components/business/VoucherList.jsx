@@ -21,7 +21,7 @@ const VoucherList = () => {
   const fetchVouchers = async () => {
     try {
       setLoading(true);
-      const response = await api.get('/api/vouchers');
+      const response = await api.get('/vouchers');
       setVouchers(response.data.vouchers || []);
     } catch (error) {
       console.error('Error fetching vouchers:', error);
@@ -35,7 +35,7 @@ const VoucherList = () => {
     if (!confirm('Are you sure you want to delete this voucher?')) return;
 
     try {
-      await api.delete(`/api/vouchers/${voucherId}`);
+      await api.delete(`/vouchers/${voucherId}`);
       setFlashMessage({ type: 'success', message: 'Voucher deleted successfully' });
       fetchVouchers();
     } catch (error) {
@@ -47,7 +47,7 @@ const VoucherList = () => {
   const handleToggleStatus = async (voucherId, currentStatus) => {
     const newStatus = currentStatus === 'active' ? 'disabled' : 'active';
     try {
-      await api.patch(`/api/vouchers/${voucherId}/status`, { status: newStatus });
+      await api.patch(`/vouchers/${voucherId}/status`, { status: newStatus });
       setFlashMessage({ 
         type: 'success', 
         message: `Voucher ${newStatus === 'active' ? 'activated' : 'disabled'} successfully` 

@@ -39,7 +39,7 @@ const AddEditVoucher = () => {
   const fetchVoucher = async () => {
     try {
       setLoading(true);
-      const response = await api.get(`/api/vouchers/${voucherId}`);
+      const response = await api.get(`/vouchers/${voucherId}`);
       const voucher = response.data;
       setFormData({
         title: voucher.title || '',
@@ -130,10 +130,10 @@ const AddEditVoucher = () => {
     try {
       setLoading(true);
       if (isEditMode) {
-        await api.put(`/api/vouchers/${voucherId}`, voucherData);
+        await api.put(`/vouchers/${voucherId}`, voucherData);
         setFlashMessage({ type: 'success', message: 'Voucher updated successfully!' });
       } else {
-        await api.post('/api/vouchers', voucherData);
+        await api.post('/vouchers', voucherData);
         setFlashMessage({ type: 'success', message: 'Voucher created successfully!' });
       }
       setTimeout(() => navigate('/business'), 1500);

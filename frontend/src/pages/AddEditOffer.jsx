@@ -41,7 +41,7 @@ const AddEditOffer = () => {
   const fetchOffer = async () => {
     try {
       setLoading(true);
-      const response = await api.get(`/api/offers/${offerId}`);
+      const response = await api.get(`/offers/${offerId}`);
       const offer = response.data;
       setFormData({
         name: offer.name || '',
@@ -148,10 +148,10 @@ const AddEditOffer = () => {
     try {
       setLoading(true);
       if (isEditMode) {
-        await api.put(`/api/offers/${offerId}`, offerData);
+        await api.put(`/offers/${offerId}`, offerData);
         setFlashMessage({ type: 'success', message: 'Offer updated successfully!' });
       } else {
-        await api.post('/api/offers', offerData);
+        await api.post('/offers', offerData);
         setFlashMessage({ type: 'success', message: 'Offer created successfully!' });
       }
       setTimeout(() => navigate('/business'), 1500);

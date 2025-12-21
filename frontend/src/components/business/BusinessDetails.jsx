@@ -31,7 +31,7 @@ const BusinessDetails = () => {
   const fetchBusinessDetails = async () => {
     try {
       setLoading(true);
-      const response = await api.get('/api/business/details');
+      const response = await api.get('/business/details');
       const data = response.data;
       setBusinessData(data);
       setFormData({
@@ -73,7 +73,7 @@ const BusinessDetails = () => {
   const handleSave = async () => {
     try {
       setLoading(true);
-      await api.post('/api/business/update', formData);
+      await api.post('/business/update', formData);
       setFlashMessage({ type: 'success', message: 'Business details updated successfully!' });
       setIsEditing(false);
       fetchBusinessDetails();

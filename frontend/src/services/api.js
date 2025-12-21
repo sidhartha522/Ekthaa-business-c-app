@@ -3,7 +3,7 @@
  */
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://kathape-react-business.onrender.com';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://kathape-react-business.onrender.com/api';
 
 // Create axios instance
 const api = axios.create({

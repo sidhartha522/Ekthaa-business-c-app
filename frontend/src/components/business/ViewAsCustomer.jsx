@@ -23,7 +23,7 @@ const ViewAsCustomer = () => {
       setLoading(true);
       
       // Fetch business details
-      const businessResponse = await api.get('/api/business/details');
+      const businessResponse = await api.get('/business/details');
       const business = businessResponse.data;
       // Map backend field names to frontend
       setBusinessData({
@@ -38,21 +38,21 @@ const ViewAsCustomer = () => {
       });
 
       // Fetch active vouchers
-      const vouchersResponse = await api.get('/api/vouchers');
+      const vouchersResponse = await api.get('/vouchers');
       const activeVouchers = (vouchersResponse.data.vouchers || []).filter(
         v => v.status === 'active' && v.quantity > 0 && new Date(v.validUntil) >= new Date()
       );
       setVouchers(activeVouchers);
 
       // Fetch active offers
-      const offersResponse = await api.get('/api/offers');
+      const offersResponse = await api.get('/offers');
       const activeOffers = (offersResponse.data.offers || []).filter(
         o => o.status === 'active' && new Date(o.endDate) >= new Date()
       );
       setOffers(activeOffers);
 
       // Fetch products
-      const productsResponse = await api.get('/api/products');
+      const productsResponse = await api.get('/products');
       setProducts(productsResponse.data.products || []);
 
     } catch (error) {
