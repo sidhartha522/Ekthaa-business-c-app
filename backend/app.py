@@ -1972,28 +1972,14 @@ def get_business_details(current_user):
     try:
         business_id = current_user['user_id']
         
-        # Try to get business details from database
-        result = appwrite_db.database.list_documents(
+        # Get business from businesses collection
+        business = appwrite_db.database.get_document(
             database_id=appwrite_db.database_id,
-            collection_id=appwrite_db.collections['business_details'],
-            queries=[Query.equal('business_id', business_id)]
+            collection_id=appwrite_db.collections['businesses'],
+            document_id=business_id
         )
         
-        if result['total'] > 0:
-            business = result['documents'][0]
-            return jsonify(business), 200
-        else:
-            # Return empty data if not found
-            return jsonify({
-                'businessName': '',
-                'tagline': '',
-                'category': '',
-                'address': '',
-                'latitude': '',
-                'longitude': '',
-                'phone': '',
-                'email': ''
-            }), 200
+        return jsonify(business), 200
             
     except Exception as e:
         logger.error(f"Get business details error: {str(e)}")
@@ -2007,41 +1993,33 @@ def update_business_details(current_user):
         business_id = current_user['user_id']
         data = request.json
         
-        # Check if business details exist
-        result = appwrite_db.database.list_documents(
+        # Update only the fields that can be edited
+        business_data = {}
+        
+        if 'businessName' in data:
+            business_data['business_name'] = data['businessName']
+        if 'tagline' in data:
+            business_data['tagline'] = data['tagline']
+        if 'category' in data:
+            business_data['category'] = data['category']
+        if 'address' in data:
+            business_data['address'] = data['address']
+        if 'latitude' in data:
+            business_data['latitude'] = data['latitude']
+        if 'longitude' in data:
+            business_data['longitude'] = data['longitude']
+        if 'phone' in data:
+            business_data['mobile'] = data['phone']
+        if 'email' in data:
+            business_data['email'] = data['email']
+        
+        # Update existing business
+        business = appwrite_db.database.update_document(
             database_id=appwrite_db.database_id,
-            collection_id=appwrite_db.collections['business_details'],
-            queries=[Query.equal('business_id', business_id)]
+            collection_id=appwrite_db.collections['businesses'],
+            document_id=business_id,
+            data=business_data
         )
-        
-        business_data = {
-            'business_id': business_id,
-            'businessName': data.get('businessName', ''),
-            'tagline': data.get('tagline', ''),
-            'category': data.get('category', ''),
-            'address': data.get('address', ''),
-            'latitude': data.get('latitude', ''),
-            'longitude': data.get('longitude', ''),
-            'phone': data.get('phone', ''),
-            'email': data.get('email', '')
-        }
-        
-        if result['total'] > 0:
-            # Update existing
-            business = appwrite_db.database.update_document(
-                database_id=appwrite_db.database_id,
-                collection_id=appwrite_db.collections['business_details'],
-                document_id=result['documents'][0]['$id'],
-                data=business_data
-            )
-        else:
-            # Create new
-            business = appwrite_db.database.create_document(
-                database_id=appwrite_db.database_id,
-                collection_id=appwrite_db.collections['business_details'],
-                document_id='unique()',
-                data=business_data
-            )
         
         return jsonify(business), 200
         

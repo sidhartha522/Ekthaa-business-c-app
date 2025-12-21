@@ -24,7 +24,18 @@ const ViewAsCustomer = () => {
       
       // Fetch business details
       const businessResponse = await api.get('/api/business/details');
-      setBusinessData(businessResponse.data);
+      const business = businessResponse.data;
+      // Map backend field names to frontend
+      setBusinessData({
+        businessName: business.business_name,
+        tagline: business.tagline,
+        category: business.category,
+        address: business.address,
+        latitude: business.latitude,
+        longitude: business.longitude,
+        phone: business.mobile,
+        email: business.email
+      });
 
       // Fetch active vouchers
       const vouchersResponse = await api.get('/api/vouchers');

@@ -54,8 +54,7 @@ class AppwriteDB:
                 'recurring_transactions': 'recurring_transactions',
                 'products': 'products',
                 'vouchers': 'vouchers',
-                'offers': 'offers',
-                'business_details': 'business_details'
+                'offers': 'offers'
             }
             self._initialized = True
     

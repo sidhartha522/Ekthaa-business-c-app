@@ -32,16 +32,17 @@ const BusinessDetails = () => {
     try {
       setLoading(true);
       const response = await api.get('/api/business/details');
-      setBusinessData(response.data);
+      const data = response.data;
+      setBusinessData(data);
       setFormData({
-        businessName: response.data.businessName || user?.business_name || '',
-        tagline: response.data.tagline || '',
-        category: response.data.category || '',
-        address: response.data.address || '',
-        latitude: response.data.latitude || '',
-        longitude: response.data.longitude || '',
-        phone: response.data.phone || user?.mobile || '',
-        email: response.data.email || user?.email || ''
+        businessName: data.business_name || user?.business_name || '',
+        tagline: data.tagline || '',
+        category: data.category || '',
+        address: data.address || '',
+        latitude: data.latitude || '',
+        longitude: data.longitude || '',
+        phone: data.mobile || user?.mobile || '',
+        email: data.email || user?.email || ''
       });
     } catch (error) {
       console.error('Error fetching business details:', error);
